@@ -15,7 +15,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		DAE90AFC1FE5429C00555E3C /* InstaDrop.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "InstaDrop.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		DAE90AFC1FE5429C00555E3C /* LiftDrop.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LiftDrop.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DAE90AFF1FE5429C00555E3C /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
 		DAE90B001FE5429C00555E3C /* AppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AppDelegate.m; sourceTree = "<group>"; };
 		DAE90B021FE5429C00555E3C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -41,7 +41,7 @@
 		DAE90AF31FE5429C00555E3C = {
 			isa = PBXGroup;
 			children = (
-				DAE90AFE1FE5429C00555E3C /* InstaDrop */,
+				DAE90AFE1FE5429C00555E3C /* LiftDrop */,
 				DAE90AFD1FE5429C00555E3C /* Products */,
 				DAE90B111FE5459400555E3C /* Frameworks */,
 			);
@@ -50,12 +50,11 @@
 		DAE90AFD1FE5429C00555E3C /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				DAE90AFC1FE5429C00555E3C /* InstaDrop.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		DAE90AFE1FE5429C00555E3C /* InstaDrop */ = {
+		DAE90AFE1FE5429C00555E3C /* LiftDrop */ = {
 			isa = PBXGroup;
 			children = (
 				DAE90AFF1FE5429C00555E3C /* AppDelegate.h */,
@@ -66,7 +65,7 @@
 				DAE90B071FE5429C00555E3C /* Info.plist */,
 				DAE90B081FE5429C00555E3C /* main.m */,
 			);
-			path = "InstaDrop";
+			path = LiftDrop;
 			sourceTree = "<group>";
 		};
 		DAE90B111FE5459400555E3C /* Frameworks */ = {
@@ -80,9 +79,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		DAE90AFB1FE5429C00555E3C /* InstaDrop */ = {
+		DAE90AFB1FE5429C00555E3C /* LiftDrop */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = DAE90B0D1FE5429C00555E3C /* Build configuration list for PBXNativeTarget "InstaDrop" */;
+			buildConfigurationList = DAE90B0D1FE5429C00555E3C /* Build configuration list for PBXNativeTarget "LiftDrop" */;
 			buildPhases = (
 				DAE90AF81FE5429C00555E3C /* Sources */,
 				DAE90AF91FE5429C00555E3C /* Frameworks */,
@@ -92,9 +91,9 @@
 			);
 			dependencies = (
 			);
-			name = "InstaDrop";
-			productName = "InstaDrop";
-			productReference = DAE90AFC1FE5429C00555E3C /* InstaDrop.app */;
+			name = LiftDrop;
+			productName = LiftDrop;
+			productReference = DAE90AFC1FE5429C00555E3C /* LiftDrop.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -104,7 +103,7 @@
 			isa = PBXProject;
 			attributes = {
 				LastUpgradeCheck = 0920;
-				ORGANIZATIONNAME = InstaDrop;
+				ORGANIZATIONNAME = LiftDrop;
 				TargetAttributes = {
 					DAE90AFB1FE5429C00555E3C = {
 						CreatedOnToolsVersion = 9.2;
@@ -112,7 +111,7 @@
 					};
 				};
 			};
-			buildConfigurationList = DAE90AF71FE5429C00555E3C /* Build configuration list for PBXProject "InstaDrop" */;
+			buildConfigurationList = DAE90AF71FE5429C00555E3C /* Build configuration list for PBXProject "LiftDrop" */;
 			compatibilityVersion = "Xcode 8.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -125,7 +124,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				DAE90AFB1FE5429C00555E3C /* InstaDrop */,
+				DAE90AFB1FE5429C00555E3C /* LiftDrop */,
 			);
 		};
 /* End PBXProject section */
@@ -283,10 +282,10 @@
 					"$(inherited)",
 					"$(SYSTEM_LIBRARY_DIR)/PrivateFrameworks",
 				);
-				INFOPLIST_FILE = "InstaDrop/Info.plist";
+				INFOPLIST_FILE = LiftDrop/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 10.13;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.instadrop.InstaDrop";
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.mistamonk.LiftDrop;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 			};
@@ -306,10 +305,10 @@
 					"$(inherited)",
 					"$(SYSTEM_LIBRARY_DIR)/PrivateFrameworks",
 				);
-				INFOPLIST_FILE = "InstaDrop/Info.plist";
+				INFOPLIST_FILE = LiftDrop/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 10.13;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.instadrop.InstaDrop";
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.mistamonk.LiftDrop;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 			};
@@ -318,7 +317,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		DAE90AF71FE5429C00555E3C /* Build configuration list for PBXProject "InstaDrop" */ = {
+		DAE90AF71FE5429C00555E3C /* Build configuration list for PBXProject "LiftDrop" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				DAE90B0B1FE5429C00555E3C /* Debug */,
@@ -327,7 +326,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		DAE90B0D1FE5429C00555E3C /* Build configuration list for PBXNativeTarget "InstaDrop" */ = {
+		DAE90B0D1FE5429C00555E3C /* Build configuration list for PBXNativeTarget "LiftDrop" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				DAE90B0E1FE5429C00555E3C /* Debug */,

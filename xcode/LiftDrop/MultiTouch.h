@@ -1,6 +1,6 @@
 //
 //  MultiTouch.h
-//  InstaDrop
+//  LiftDrop
 //
 
 #ifndef MultiTouch_h

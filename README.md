@@ -1,115 +1,153 @@
-<img width="1254" height="1254" alt="InstaDroppng" src="https://github.com/user-attachments/assets/0f101cc1-0fea-417c-a307-ddaa8203e617" />
-# InstaDrop
+# LiftDrop
 
-**Lift your finger, drop the item. Instantly.**
+**Double-tap, drag, lift. The drag ends the moment your finger leaves the trackpad.**
 
-InstaDrop is a tiny menu bar app for macOS that removes the roughly one-second
-"release delay" from trackpad tap-to-drag. Double-tap, drag, lift, and the item
-drops right where you let go, with no waiting and no accidental extra movement.
-
-> **Updated for macOS 27 Golden Gate** and Apple Silicon.
+LiftDrop is a tiny menu bar app for macOS that gives MacBook trackpads a
+Windows-style one-finger double-tap drag without macOS's built-in release delay.
 
 ## The problem
 
-With tap-to-drag, macOS keeps the drag alive for about a second after you lift
-your finger, in case you want to continue. That means a file, window, or text
-selection keeps following the cursor after you've let go.
+macOS can drag with a double tap (*Use trackpad for dragging*, style *Without
+Drag Lock*), but it keeps the drag alive for about half a second after you lift
+your finger, so you can reposition your finger at the edge of the trackpad. If
+you touch the trackpad again within that time, the window, file or selection
+follows the pointer. There is no setting for this delay.
 
-Older tools worked around this by sending a mouse-up when your finger lifted.
-On macOS Golden Gate the system ignores that, because its own drag logic is
-still holding the button.
+## What LiftDrop does
 
-## How InstaDrop works
+LiftDrop turns macOS's own dragging off and does the double-tap drag itself,
+while macOS still handles every tap and click:
 
-InstaDrop does the tap-to-drag itself instead of fighting the system's version:
+| You do                                | What happens                                                  |
+| ------------------------------------- | ------------------------------------------------------------- |
+| Tap                                   | macOS clicks. LiftDrop holds back the click's mouse-up briefly |
+| Touch again quickly and move          | The held mouse-up is dropped, so the button stays down: a drag |
+| Lift your finger                      | The drag ends at once                                         |
+| Touch again quickly without moving    | The held mouse-up is sent first: a normal double-click        |
+| Nothing more                          | The held mouse-up is sent after 0.18 s: a normal click        |
 
-| You do                                  | InstaDrop does                          |
-| --------------------------------------- | --------------------------------------- |
-| Tap, then touch again quickly           | Presses the mouse button                |
-| Move your finger                        | Sends drag events                       |
-| Lift your finger                        | Releases the mouse button immediately   |
-
-A plain double tap (no movement, no hold) is left alone, so double-clicking
-still works normally.
-
-### Responsive dragging
-
-The drag starts almost the instant your second touch begins to move: after a
-tiny movement, or after a 0.1 second hold if you don't move yet. That keeps
-dragging snappy, so it feels like a real button press rather than a gesture
-waiting to be recognised. Both thresholds are adjustable (see
-[Tuning](#tuning)).
+Because LiftDrop never sends a click of its own, macOS's palm rejection,
+double-clicks and physical presses work as usual, and the drag behaves like a
+real button press: in Finder, the Dock, screenshots (⌘⇧4), drawing tools and
+text selection.
 
 ## Requirements
 
-- macOS 27 Golden Gate on a Mac with Apple Silicon
-- Accessibility permission for the app
+- macOS 27 Golden Gate on Apple Silicon (developed and tested on a MacBook Air
+  M5). Other versions and Intel Macs are untested.
+- Accessibility permission for the app.
 
-Other macOS versions are untested.
+## Install
 
-## Setup
+1. Download `LiftDrop-<version>.zip` from
+   [Releases](../../releases), unzip it and move **LiftDrop.app** to
+   **Applications**.
+2. Open it. The app is ad-hoc signed, not notarized, so macOS blocks it the
+   first time. Open **System Settings → Privacy & Security**, scroll down and
+   click **Open Anyway**. (Or in Terminal:
+   `xattr -dr com.apple.quarantine /Applications/LiftDrop.app`)
+3. Allow LiftDrop under **System Settings → Privacy & Security →
+   Accessibility**, then quit and reopen it (menu bar icon → Quit).
+4. Turn **off** macOS's own dragging: **System Settings → Accessibility →
+   Pointer Control → Trackpad Options → Use trackpad for dragging**.
+5. Keep **Tap to click** turned on (**System Settings → Trackpad**).
+6. Optional: start it at login under **System Settings → General → Login
+   Items & Extensions**.
 
-1. Build and run the app (see below).
-2. When prompted, allow it in
-   **System Settings → Privacy & Security → Accessibility**.
-3. Turn **off** the system's own dragging:
-   **System Settings → Accessibility → Pointer Control → Trackpad Options →
-   Use trackpad for dragging**.
-4. Keep **Tap to click** turned on. The first tap of the gesture is still the
-   system's click.
+The app lives in the menu bar as **⥺**. It has no settings.
 
-The app lives in the menu bar as **⥺**.
+Read the source before you give any app Accessibility permission; this one is
+about 570 lines in [`AppDelegate.m`](xcode/LiftDrop/AppDelegate.m).
 
-If you rebuild the app, macOS may stop trusting it because the ad-hoc signature
-changes. Remove the app from the Accessibility list, add it again, and relaunch.
+## Build from source
 
-## Building from source
+Needs Xcode. No developer account: the project uses *Sign to Run Locally*.
 
-1. Open `InstaDrop.xcodeproj` in Xcode.
-2. The project is set to **Sign to Run Locally** and builds for arm64 and
-   x86_64. No developer account is needed.
-3. Build and run with **Product → Run**.
+```bash
+git clone https://github.com/mistamonk/LiftDrop.git
+cd LiftDrop/xcode
+xcodebuild -project LiftDrop.xcodeproj -scheme LiftDrop -configuration Release \
+  -derivedDataPath ../build build
+ditto ../build/Build/Products/Release/LiftDrop.app /Applications/LiftDrop.app
+```
+
+Each build gets a new ad-hoc signature, and macOS then stops trusting the old
+Accessibility entry: remove LiftDrop from the list (–), open the app, allow it
+again, then quit and reopen it.
 
 ## Tuning
 
-The gesture timing lives in constants at the top of `AppDelegate.m`:
+Constants at the top of `AppDelegate.m`. Trackpad distances are fractions of
+the trackpad size.
 
-| Constant            | Default | Meaning                                                      |
-| ------------------- | ------- | ------------------------------------------------------------ |
-| `kTapMaxDuration`   | 0.20 s  | A touch shorter than this can count as a tap                 |
-| `kTapMaxMove`       | 0.03    | ...if it moved less than this (fraction of the trackpad)     |
-| `kDoubleTapWindow`  | 0.25 s  | The second touch must start within this time after the tap   |
-| `kDragStartMove`    | 0.004   | The second touch becomes a drag after moving this much       |
-| `kDragStartHold`    | 0.10 s  | ...or after being held this long                             |
+| Constant            | Default | Meaning                                                        |
+| ------------------- | ------- | -------------------------------------------------------------- |
+| `kTapMaxDuration`   | 0.20 s  | A touch shorter than this can be a tap...                      |
+| `kTapMaxMove`       | 0.03    | ...if it moved less than this                                  |
+| `kDoubleTapWindow`  | 0.15 s  | The second touch must start this soon after the tap            |
+| `kDragStartMove`    | 0.015   | The second touch becomes a drag after moving this much (~2 mm) |
+| `kHoldWindow`       | 0.18 s  | A held mouse-up is sent this long after it, if no drag starts  |
+| `kHoldMax`          | 0.5 s   | A mouse-up is never held longer than this                      |
+| `kTypingGuard`      | 0.5 s   | Touches this soon after a key press are ignored                |
 
-If dragging starts too late or by accident, adjust the two `kDragStart` values.
-If moving the cursor right after a click starts a drag, lower `kDoubleTapWindow`.
-If the second touch of a real double-tap drag has to be too fast, raise it.
+## Logs
+
+Problems are logged at the default level:
+
+```bash
+log show --last 30m --style compact --predicate 'subsystem == "io.github.mistamonk.LiftDrop"'
+```
+
+Every tap and drag is logged at debug level, visible live only:
+
+```bash
+log stream --level debug --style compact --predicate 'subsystem == "io.github.mistamonk.LiftDrop"'
+```
 
 ## Troubleshooting
 
-- **Nothing happens.** Check that the app is enabled under Accessibility, and
-  that "Use trackpad for dragging" is turned off.
-- **Console shows "Could not create event tap".** Accessibility permission is
-  missing. Remove the app from the list, add it again, and relaunch.
-- **Log lines like "Error registering app with intents framework".** These
-  come from macOS and are harmless.
+- **Nothing happens.** Check the Accessibility permission, that *Use trackpad
+  for dragging* is off, and that the log shows
+  `LiftDrop v… started, click tap ON, move tap ON, holding ON`.
+- **Stopped working after rebuilding or updating.** Remove LiftDrop from the
+  Accessibility list, add it again and reopen it.
+- **A marquee selection can't be started on the desktop.** If every desktop
+  icon (labels included) is hidden behind opaque windows, Finder doesn't start
+  a selection rectangle on the desktop, with a physical click too. That is a
+  Finder bug (reported to Apple), not LiftDrop. Making any icon partly visible
+  fixes it.
 
 ## Limitations
 
-- One-finger double-tap drag only. Three-finger drag is not implemented.
-- Uses Apple's private `MultitouchSupport` framework to read trackpad touches,
-  so it can't be distributed through the Mac App Store and a future macOS update
-  could break it.
-- If you use more than one trackpad at once, gesture tracking can get confused.
+- **Single clicks from a tap are delayed by up to 0.18 s** while LiftDrop
+  waits to see whether a drag follows. Double-clicks and physical presses are
+  not delayed.
+- A mouse click within 0.4 s of touching the trackpad is treated like a tap
+  and delayed the same way.
+- One-finger double-tap drag only.
+- Uses Apple's private `MultitouchSupport` framework, so it can't be in the
+  Mac App Store and a macOS update could break it.
+
+## Uninstall
+
+Quit LiftDrop from the menu bar, delete it from Applications, remove it from
+the Accessibility list, and turn *Use trackpad for dragging* back on if you
+want macOS's own dragging back.
 
 ## Credits
 
-InstaDrop is a rewrite of **No drag release delay** by Pravdomil Toman (2017).
-The private multitouch declarations come from
-[FingerMgmt](https://github.com/jnordberg/FingerMgmt) by Johan Nordberg.
+LiftDrop is a fork of [InstaDrop](https://github.com/ludvigpalacios/InstaDrop)
+by Ludvig Palacios, which is a rewrite of **No drag release delay** by
+Pravdomil Toman (2017). The private multitouch declarations come from
+[FingerMgmt](https://github.com/jnordberg/FingerMgmt) by Johan Nordberg. The
+app and menu bar icons are InstaDrop's.
+
+What LiftDrop adds is the "hold mode" described above: InstaDrop presses the
+mouse button itself when the second touch moves; LiftDrop instead keeps
+macOS's real click and only holds back its release.
 
 ## License
 
-Add a license for this repository. Check the license of the original project
-before publishing, since this code is derived from it.
+None yet. InstaDrop, which this is derived from, has no license, so LiftDrop
+can't grant one for the whole code either. It is shared free of charge, as is,
+without warranty or support. If upstream adds a license, LiftDrop will follow.

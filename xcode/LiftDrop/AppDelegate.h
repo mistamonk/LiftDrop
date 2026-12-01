@@ -1,6 +1,6 @@
 //
 //  AppDelegate.h
-//  InstaDrop
+//  LiftDrop
 //
 
 #import <Cocoa/Cocoa.h>

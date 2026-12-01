@@ -47,6 +47,8 @@
 //  The button-state check no longer warns at the start of a drag, where the
 //  button is meant to be down, nor after a drag when the next tap is already
 //  being held or a new click has begun.
+//  v6.3: "Launch at Login" menu item. The app adds itself as a login item on
+//  its first launch only; if the user turns it off, it stays off.
 //
 //  Threads: both event taps run on the main run loop, so they never run at
 //  the same time as each other; the trackpad callback runs on its own thread.
@@ -64,11 +66,12 @@
 #import "AppDelegate.h"
 #import "MultiTouch.h"
 #import <ApplicationServices/ApplicationServices.h>
+#import <ServiceManagement/ServiceManagement.h>
 #import <os/log.h>
 #import <signal.h>
 #import <stdatomic.h>
 
-static NSString *const kVersion = @"6.2";
+static NSString *const kVersion = @"6.3";
 
 // Logging. Subsystem = the app's bundle identifier, category "gesture".
 //   LOG_DEBUG    every tap and drag (live only: log stream --level debug)
@@ -104,6 +107,9 @@ static const double kNoTap           = -100;
 // Link opened by the "Donate" menu item (GitHub Sponsors, Ko-fi, PayPal.me, ...).
 // Leave empty to hide the menu item.
 static NSString *const kDonateURL = @"";
+
+// Set once the app has added itself as a login item on its first launch.
+static NSString *const kLoginItemSetUpKey = @"LoginItemSetUp";
 
 typedef NS_ENUM(int, Phase) {
     PhaseIdle,           // no finger down
@@ -509,6 +515,10 @@ static void startTouchTracking(void) {
 
 #pragma mark - App
 
+@interface AppDelegate () <NSMenuDelegate>
+@property (strong) NSMenuItem *loginMenuItem;
+@end
+
 @implementation AppDelegate
 
 - (void)awakeFromNib {
@@ -528,6 +538,63 @@ static void startTouchTracking(void) {
                 [_statusMenu removeItemAtIndex:index]; // the separator that followed it
             }
         }
+    }
+
+    if (@available(macOS 13.0, *)) {
+        self.loginMenuItem = [[NSMenuItem alloc] initWithTitle:@"Launch at Login"
+                                                        action:@selector(toggleLaunchAtLogin:)
+                                                 keyEquivalent:@""];
+        self.loginMenuItem.target = self;
+        [_statusMenu insertItem:self.loginMenuItem atIndex:0];
+        [_statusMenu insertItem:[NSMenuItem separatorItem] atIndex:1];
+        _statusMenu.delegate = self;
+    }
+}
+
+#pragma mark - Launch at login
+
+// On the very first launch, add the app as a login item (macOS shows a
+// notification about it). Afterwards the user's choice in the menu is kept.
+- (void)setUpLoginItem {
+    if (@available(macOS 13.0, *)) {
+        NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+        if ([defaults boolForKey:kLoginItemSetUpKey]) return;
+        [defaults setBool:YES forKey:kLoginItemSetUpKey];
+        SMAppService *service = [SMAppService mainAppService];
+        if (service.status == SMAppServiceStatusEnabled) return;
+        NSError *error = nil;
+        if ([service registerAndReturnError:&error]) {
+            LOG_PROBLEM("added as login item on first launch");
+        } else {
+            LOG_PROBLEM("could not add login item: %{public}@", error.localizedDescription);
+        }
+    }
+}
+
+- (IBAction)toggleLaunchAtLogin:(id)sender {
+    if (@available(macOS 13.0, *)) {
+        SMAppService *service = [SMAppService mainAppService];
+        NSError *error = nil;
+        if (service.status == SMAppServiceStatusEnabled) {
+            if (![service unregisterAndReturnError:&error]) {
+                LOG_PROBLEM("could not remove login item: %{public}@", error.localizedDescription);
+            }
+        } else if (service.status == SMAppServiceStatusRequiresApproval) {
+            // Turned off in System Settings: only the user can turn it back on there.
+            [SMAppService openSystemSettingsLoginItems];
+        } else if (![service registerAndReturnError:&error]) {
+            LOG_PROBLEM("could not add login item: %{public}@", error.localizedDescription);
+            if (service.status == SMAppServiceStatusRequiresApproval) [SMAppService openSystemSettingsLoginItems];
+        }
+    }
+}
+
+// Shows the current login item state each time the menu opens (it can also
+// be changed in System Settings).
+- (void)menuNeedsUpdate:(NSMenu *)menu {
+    if (@available(macOS 13.0, *)) {
+        self.loginMenuItem.state = [SMAppService mainAppService].status == SMAppServiceStatusEnabled
+                                       ? NSControlStateValueOn : NSControlStateValueOff;
     }
 }
 
@@ -559,6 +626,7 @@ static void startTouchTracking(void) {
     dispatch_resume(termSource);
 
     startTouchTracking();
+    [self setUpLoginItem];
     LOG_PROBLEM("LiftDrop v%{public}@ started, click tap %{public}s, move tap %{public}s, holding %{public}s",
                 kVersion, clickTap ? "ON" : "MISSING", moveTap ? "ON" : "MISSING",
                 atomic_load(&holdEnabled) ? "ON" : "OFF (no drags)");

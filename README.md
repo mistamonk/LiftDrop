@@ -43,18 +43,23 @@ text selection.
    [Releases](../../releases), unzip it and move **LiftDrop.app** to
    **Applications**.
 2. Open it. The app is ad-hoc signed, not notarized, so macOS blocks it the
-   first time. Open **System Settings → Privacy & Security**, scroll down and
-   click **Open Anyway**. (Or in Terminal:
+   first time with *"LiftDrop" Not Opened: Apple could not verify "LiftDrop"
+   is free of malware…*. That is expected for apps that aren't notarized: click
+   **Done** (not *Move to Trash*). Then open **System Settings → Privacy &
+   Security**, scroll down to *Security* and click **Open Anyway** next to
+   *"LiftDrop" was blocked…*, and confirm. (Or in Terminal:
    `xattr -dr com.apple.quarantine /Applications/LiftDrop.app`)
 3. Allow LiftDrop under **System Settings → Privacy & Security →
    Accessibility**, then quit and reopen it (menu bar icon → Quit).
 4. Turn **off** macOS's own dragging: **System Settings → Accessibility →
    Pointer Control → Trackpad Options → Use trackpad for dragging**.
 5. Keep **Tap to click** turned on (**System Settings → Trackpad**).
-6. Optional: start it at login under **System Settings → General → Login
-   Items & Extensions**.
 
-The app lives in the menu bar as **⥺**. It has no settings.
+LiftDrop adds itself to your login items the first time it runs (macOS shows a
+notification about it). To turn that off, untick **Launch at Login** in its
+menu; it won't turn itself back on.
+
+The app lives in the menu bar as **⥺**. *Launch at Login* is its only setting.
 
 Read the source before you give any app Accessibility permission; this one is
 about 570 lines in [`AppDelegate.m`](xcode/LiftDrop/AppDelegate.m).
@@ -130,7 +135,7 @@ log stream --level debug --style compact --predicate 'subsystem == "io.github.mi
 
 ## Uninstall
 
-Quit LiftDrop from the menu bar, delete it from Applications, remove it from
+Untick **Launch at Login** and quit LiftDrop from the menu bar, delete it from Applications, remove it from
 the Accessibility list, and turn *Use trackpad for dragging* back on if you
 want macOS's own dragging back.
 

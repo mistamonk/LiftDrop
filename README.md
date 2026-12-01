@@ -1,17 +1,23 @@
 # LiftDrop
 
-**Double-tap, drag, lift. The drag ends the moment your finger leaves the trackpad.**
+**Removes the macOS trackpad drag release delay. Double-tap, drag, lift: the
+drag ends the moment your finger leaves the trackpad, like on Windows.**
 
-LiftDrop is a tiny menu bar app for macOS that gives MacBook trackpads a
-Windows-style one-finger double-tap drag without macOS's built-in release delay.
+LiftDrop is a tiny, free menu bar app for MacBook trackpads. It gives you
+Windows-style one-finger tap-to-drag (double-tap drag) without the delay macOS
+adds when you lift your finger, and without giving up macOS's own tap to click
+and palm rejection.
 
 ## The problem
 
 macOS can drag with a double tap (*Use trackpad for dragging*, style *Without
 Drag Lock*), but it keeps the drag alive for about half a second after you lift
-your finger, so you can reposition your finger at the edge of the trackpad. If
-you touch the trackpad again within that time, the window, file or selection
-follows the pointer. There is no setting for this delay.
+your finger, so you can reposition your finger at the edge of the trackpad.
+"Without Drag Lock" still behaves like a short drag lock: if you touch the
+trackpad again within that time, the trackpad keeps dragging after you lifted
+your finger, and the window, file or selection follows the pointer. There is
+no setting, `defaults` key or Terminal command for this delay; Mac users have
+asked about it since at least 2008.
 
 ## What LiftDrop does
 
@@ -30,6 +36,20 @@ Because LiftDrop never sends a click of its own, macOS's palm rejection,
 double-clicks and physical presses work as usual, and the drag behaves like a
 real button press: in Finder, the Dock, screenshots (⌘⇧4), drawing tools and
 text selection.
+
+## Other ways around the delay
+
+- **Three-finger drag** (built into macOS) is a different gesture, moves
+  Mission Control to four fingers, and some users report a release delay there
+  too.
+- **Tools that keep macOS dragging on and send their own mouse-up** when the
+  finger lifts release instantly, but the trackpad driver stays in its drag
+  state for a moment, so a new double-tap drag right after may not start.
+- **BetterTouchTool's own tap to click** replaces macOS's taps, which also
+  removes the delay but loses macOS's palm rejection.
+
+LiftDrop keeps macOS's own taps and palm rejection, turns macOS's dragging
+off and does only the one-finger drag itself.
 
 ## Requirements
 
